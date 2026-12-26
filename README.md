@@ -10,7 +10,7 @@ simulator, and a simulated terminal for browsing the portfolio from the keyboard
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server at http://localhost:3000 |
-| `npm run build` / `npm start` | Production build and server |
+| `npm run build` | Static export to `out/` |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no emit |
 | `npm test` | Vitest unit and component tests |
@@ -51,11 +51,42 @@ Each module's logic is separate from its UI and has its own tests:
 
 ## Deployment
 
-The site is fully static, so any Next.js host works (Vercel, Netlify, or `next start` behind a proxy).
+The site is a static export (`output: "export"`): `npm run build` writes plain HTML, CSS, and JS to
+`out/`, which any static host can serve. There is no Node server, so `next start` is not used.
 
-1. Set `NEXT_PUBLIC_SITE_URL` to the production origin, e.g. `https://example.com`. This turns on
-   canonical URLs, sitemap entries, and absolute Open Graph image URLs. Without it, those are left out
-   rather than pointing at a placeholder.
-2. `npm run build`
-3. After deploying, check `/`, each `/projects/<slug>`, `/resume`, `/resume.pdf`, `/sitemap.xml`,
-   `/robots.txt`, and `/opengraph-image`.
+### GitHub Pages (current setup)
+
+`.github/workflows/deploy.yml` lints, typechecks, tests, builds, and deploys on every push to `main`
+(or run it by hand from the Actions tab). The site is served at
+`https://amersamman.github.io/amer-portfolio/`.
+
+One-time setup: in the repo, go to **Settings → Pages → Build and deployment** and set **Source** to
+**GitHub Actions**.
+
+The workflow sets two variables from the Pages configuration:
+
+| Variable | Value on Pages | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_BASE_PATH` | `/amer-portfolio` | Path prefix for every route and asset |
+| `NEXT_PUBLIC_SITE_URL` | `https://amersamman.github.io/amer-portfolio` | Canonical URLs, sitemap, absolute Open Graph image URLs |
+
+Locally both are unset, so `npm run dev` serves from `/`. To reproduce the Pages build:
+
+```sh
+NEXT_PUBLIC_BASE_PATH=/amer-portfolio NEXT_PUBLIC_SITE_URL=https://amersamman.github.io/amer-portfolio npm run build
+```
+
+Links go through `next/link` or the router, which add the base path automatically. A plain `href` to a
+file in `public/` must be prefixed with `basePath` from `src/content/site.ts` (see `site.resumePdf`).
+
+If you move to a custom domain or a `<user>.github.io` repo, the workflow picks up the new base path
+and URL with no code changes.
+
+### Other hosts
+
+Upload `out/` anywhere static. Set `NEXT_PUBLIC_SITE_URL` to the production URL (no trailing slash) to
+turn on canonical URLs and sitemap entries; without it they are left out rather than pointing at a
+placeholder. Set `NEXT_PUBLIC_BASE_PATH` only if the site is served under a subpath.
+
+After deploying, check `/`, each `/projects/<slug>`, `/resume`, `/resume.pdf`, `/sitemap.xml`, and
+`/opengraph-image`.

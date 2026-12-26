@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { projects } from "@/content/projects";
 import { site } from "@/content/site";
 
+// Prerendered at build time; required by the static export.
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   // Sitemaps need absolute URLs; without a configured domain we publish none
   // rather than a placeholder.

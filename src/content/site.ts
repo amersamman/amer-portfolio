@@ -3,15 +3,19 @@
  * terminal read from here, so a change in one place updates the whole site.
  */
 
+/** Keeps the origin and any path (a project site lives under /<repo>), minus the trailing slash. */
 function normalizeSiteUrl(value: string | undefined): string | null {
   if (!value) return null;
   try {
     const url = new URL(value);
-    return url.origin;
+    return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
   } catch {
     return null;
   }
 }
+
+/** Mirrors `basePath` in next.config.ts. Plain hrefs (not next/link or the router) need it prefixed. */
+export const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/+$/, "") ?? "";
 
 export const site = {
   name: "Amer Samman",
@@ -27,13 +31,13 @@ export const site = {
     "Amer Samman is a software engineer building across enterprise backends, computer vision, machine learning, and hardware-connected applications.",
 
   /**
-   * Production origin, e.g. https://example.com. Leave unset until the domain
+   * Production URL, e.g. https://example.com or https://user.github.io/repo. Leave unset until the domain
    * is live: canonical URLs and sitemap entries are only emitted when it is set.
    */
   url: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
 
   /** Replace public/resume.pdf to update the resume everywhere. */
-  resumePdf: "/resume.pdf",
+  resumePdf: `${basePath}/resume.pdf`,
 
   contact: {
     email: "Amersamman2@gmail.com",
