@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Amer Samman — Developer Portfolio
 
-## Getting Started
+A static-first personal portfolio built with Next.js (App Router), TypeScript, and Tailwind CSS v4.
 
-First, run the development server:
+It includes four project case studies, an interactive Smart Plant hardware explorer, a OneTap rewards
+simulator, and a simulated terminal for browsing the portfolio from the keyboard.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Commands
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server at http://localhost:3000 |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript, no emit |
+| `npm test` | Vitest unit and component tests |
+| `npm run check` | All of the above, in order |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requires Node 20.9+ (developed on Node 24).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Updating content
 
-## Learn More
+All copy lives in typed files under `src/content/`. The website, the `/resume` page, and the terminal's
+filesystem all read from them, so a change in one place shows up everywhere.
 
-To learn more about Next.js, take a look at the following resources:
+| To change… | Edit |
+|---|---|
+| Name, hero copy, email, Linktree, extra links | `src/content/site.ts` |
+| Experience, education, leadership, skills, About | `src/content/experience.ts` |
+| Projects and case studies | `src/content/projects.ts` |
+| Resume PDF | Replace `public/resume.pdf` (same filename) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Phone number:** stored in `site.contact.phone` but hidden. Set `showPhone: true` to display it.
+- **LinkedIn or other links:** add `{ label, href }` entries to `site.contact.extra`.
+- **Case-study visuals:** a section's `visual` key maps to a component in
+  `src/components/projects/ProjectVisual.tsx`.
+- **Project status:** `status.kind` (`implemented`, `hackathon`, `prototype`, `in-development`,
+  `concept`) sets the badge. The `breakdown` field drives each case study's "What's real" panel.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Interactive modules
 
-## Deploy on Vercel
+Each module's logic is separate from its UI and has its own tests:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `src/lib/terminal/`: simulated read-only filesystem, an allowlisted command table, tab completion,
+  and history. No `eval`, no network calls, no host access. `open` only reaches allowlisted
+  destinations.
+- `src/lib/onetap/rewards.ts`: rewards engine over fictional cards (caps, network acceptance, credit
+  limits, deterministic tie-breaker).
+- `src/lib/smart-plant/model.ts`: component metadata, seeded demo readings, threshold logic. It is
+  never connected to hardware.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+
+The site is fully static, so any Next.js host works (Vercel, Netlify, or `next start` behind a proxy).
+
+1. Set `NEXT_PUBLIC_SITE_URL` to the production origin, e.g. `https://example.com`. This turns on
+   canonical URLs, sitemap entries, and absolute Open Graph image URLs. Without it, those are left out
+   rather than pointing at a placeholder.
+2. `npm run build`
+3. After deploying, check `/`, each `/projects/<slug>`, `/resume`, `/resume.pdf`, `/sitemap.xml`,
+   `/robots.txt`, and `/opengraph-image`.
